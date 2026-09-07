@@ -2,6 +2,8 @@
 
 Сlient-side Fabric mod that makes FOV react naturally to movement without vanilla-style snapping.
 
+<img src="https://raw.githubusercontent.com/mel1x/SmoothFOV/refs/heads/main/demo.gif" alt="SmoothFOV preview">
+
 ## Features
 
 - Smooth FOV changes based on speed, altitude and vertical movement.

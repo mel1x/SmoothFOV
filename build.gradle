@@ -24,7 +24,7 @@ def targetData = [
 
 allprojects {
     group = 'dev.smoothfov'
-    version = '1.1.4'
+    version = '1.0.0'
 }
 
 subprojects { subproject ->
