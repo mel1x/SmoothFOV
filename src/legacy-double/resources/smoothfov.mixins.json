@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.smoothfov.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "GameRendererDoubleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

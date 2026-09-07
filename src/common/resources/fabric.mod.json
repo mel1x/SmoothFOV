@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "smoothfov",
+  "version": "${version}",
+  "name": "SmoothFOV",
+  "description": "Very softly adapts the field of view to speed, altitude and movement context.",
+  "authors": [
+    "mel1x"
+  ],
+  "license": "MIT",
+  "icon": "assets/smoothfov/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.smoothfov.SmoothFovClient"
+    ],
+    "modmenu": [
+      "dev.smoothfov.config.SmoothFovModMenuApi"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "smoothfov.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "cloth-config": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

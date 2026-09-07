@@ -1,0 +1,187 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.17.20' apply false
+    id 'net.fabricmc.fabric-loom' version '1.17.20' apply false
+}
+
+def targetData = [
+    mc1_20_1 : [minecraft: '1.20.1',  java: 17, mixin: 'legacy-double', modern: false, cloth: '11.1.136', modmenu: '7.2.2',  fabricApi: '0.92.12+1.20.1'],
+    mc1_21_1 : [minecraft: '1.21.1',  java: 21, mixin: 'legacy-double', modern: false, cloth: '15.0.140', modmenu: '11.0.4', fabricApi: '0.116.17+1.21.1'],
+    mc1_21_2 : [minecraft: '1.21.2',  java: 21, mixin: 'legacy-float',  modern: false, cloth: '16.0.143', modmenu: '12.0.1', fabricApi: '0.106.1+1.21.2'],
+    mc1_21_3 : [minecraft: '1.21.3',  java: 21, mixin: 'legacy-float',  modern: false, cloth: '16.0.143', modmenu: '12.0.1', fabricApi: '0.114.1+1.21.3'],
+    mc1_21_4 : [minecraft: '1.21.4',  java: 21, mixin: 'legacy-float',  modern: false, cloth: '17.0.144', modmenu: '13.0.4', fabricApi: '0.119.4+1.21.4'],
+    mc1_21_5 : [minecraft: '1.21.5',  java: 21, mixin: 'legacy-float',  modern: false, cloth: '18.0.145', modmenu: '14.0.2', fabricApi: '0.128.2+1.21.5'],
+    mc1_21_6 : [minecraft: '1.21.6',  java: 21, mixin: 'legacy-float',  modern: false, cloth: '19.0.147', modmenu: '15.0.2', fabricApi: '0.128.2+1.21.6'],
+    mc1_21_7 : [minecraft: '1.21.7',  java: 21, mixin: 'legacy-float',  modern: false, cloth: '19.0.147', modmenu: '15.0.2', fabricApi: '0.129.0+1.21.7'],
+    mc1_21_8 : [minecraft: '1.21.8',  java: 21, mixin: 'legacy-float',  modern: false, cloth: '19.0.147', modmenu: '15.0.2', fabricApi: '0.136.1+1.21.8'],
+    mc1_21_9 : [minecraft: '1.21.9',  java: 21, mixin: 'legacy-float',  modern: false, cloth: '20.0.149', modmenu: '16.0.1', fabricApi: '0.134.1+1.21.9'],
+    mc1_21_10: [minecraft: '1.21.10', java: 21, mixin: 'legacy-float',  modern: false, cloth: '20.0.149', modmenu: '16.0.1', fabricApi: '0.138.4+1.21.10'],
+    mc1_21_11: [minecraft: '1.21.11', java: 21, mixin: 'legacy-float',  modern: false, cloth: '21.11.153', modmenu: '17.0.0', fabricApi: '0.141.6+1.21.11'],
+    mc26_1   : [minecraft: '26.1',    java: 25, mixin: 'modern',        modern: true,  cloth: '26.1.154', modmenu: '18.0.0', fabricApi: '0.145.1+26.1'],
+    mc26_1_1 : [minecraft: '26.1.1',  java: 25, mixin: 'modern',        modern: true,  cloth: '26.1.154', modmenu: '18.0.0', fabricApi: '0.145.4+26.1.1'],
+    mc26_1_2 : [minecraft: '26.1.2',  java: 25, mixin: 'modern',        modern: true,  cloth: '26.1.154', modmenu: '18.0.0', fabricApi: '0.155.2+26.1.2'],
+    mc26_2   : [minecraft: '26.2',    java: 25, mixin: 'modern',        modern: true,  cloth: '26.2.155', modmenu: '20.0.1', fabricApi: '0.159.0+26.2']
+]
+
+allprojects {
+    group = 'dev.smoothfov'
+    version = '1.1.4'
+}
+
+subprojects { subproject ->
+    def target = targetData[subproject.name]
+    apply plugin: target.modern ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
+
+    base {
+        archivesName = 'SmoothFOV'
+    }
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.shedaniel.me/' }
+        maven { url = 'https://maven.terraformersmc.com/releases/' }
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${target.minecraft}"
+
+        def clothConfig = "me.shedaniel.cloth:cloth-config-fabric:${target.cloth}"
+        def modMenu = "com.terraformersmc:modmenu:${target.modmenu}"
+
+        if (target.modern) {
+            implementation 'net.fabricmc:fabric-loader:0.19.5'
+            implementation(clothConfig) {
+                exclude group: 'net.fabricmc.fabric-api'
+            }
+            compileOnly modMenu
+        } else {
+            mappings loom.officialMojangMappings()
+            modImplementation 'net.fabricmc:fabric-loader:0.19.5'
+            modImplementation(clothConfig) {
+                exclude group: 'net.fabricmc.fabric-api'
+            }
+            modCompileOnly modMenu
+        }
+
+        include(clothConfig) {
+            transitive = false
+        }
+
+        if (subproject.name == 'mc1_20_1') {
+            testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+            testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+        }
+
+        if (rootProject.findProperty('uiTest') == 'true') {
+            def fabricApi = "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+            if (target.modern) {
+                runtimeOnly modMenu
+                runtimeOnly fabricApi
+            } else {
+                modLocalRuntime modMenu
+                modLocalRuntime fabricApi
+            }
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = [
+                rootProject.file('src/common/java'),
+                rootProject.file("src/${target.mixin}/java")
+            ]
+            resources.srcDirs = [
+                rootProject.file('src/common/resources'),
+                rootProject.file("src/${target.mixin}/resources")
+            ]
+        }
+        if (subproject.name == 'mc1_20_1') {
+            test {
+                java.srcDirs = [rootProject.file('src/test/java')]
+            }
+        }
+    }
+
+    processResources {
+        inputs.properties(
+            version: project.version,
+            minecraft_version: target.minecraft,
+            java_version: target.java
+        )
+        inputs.file(rootProject.file('icon.png'))
+        from(rootProject.file('icon.png')) {
+            into 'assets/smoothfov'
+        }
+        filesMatching('fabric.mod.json') {
+            expand(
+                version: project.version,
+                minecraft_version: target.minecraft,
+                java_version: target.java
+            )
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.release = target.java
+        options.encoding = 'UTF-8'
+    }
+
+    if (subproject.name == 'mc1_20_1') {
+        tasks.named('test') {
+            useJUnitPlatform()
+        }
+    }
+
+    java {
+        withSourcesJar()
+        sourceCompatibility = JavaVersion.toVersion(target.java)
+        targetCompatibility = JavaVersion.toVersion(target.java)
+    }
+
+    jar {
+        from(rootProject.file('LICENSE')) {
+            rename { "LICENSE_SmoothFOV" }
+        }
+    }
+
+    def releaseFileName = "SmoothFOV-${project.version}+mc${target.minecraft}.jar"
+    if (target.modern) {
+        tasks.named('jar') {
+            archiveFileName = releaseFileName
+        }
+    } else {
+        tasks.named('jar') {
+            archiveClassifier = 'dev'
+        }
+        tasks.named('remapJar') {
+            archiveFileName = releaseFileName
+        }
+    }
+}
+
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Builds every supported Minecraft version.'
+    dependsOn subprojects.collect { project ->
+        def target = targetData[project.name]
+        project.tasks.named(target.modern ? 'jar' : 'remapJar')
+    }
+    dependsOn project(':mc1_20_1').tasks.named('test')
+}
+
+tasks.register('cleanAll', Delete) {
+    group = 'build'
+    description = 'Deletes generated files for every target.'
+    delete layout.buildDirectory
+    delete subprojects.collect { it.layout.buildDirectory }
+}
+
+tasks.register('collectJars', Copy) {
+    group = 'build'
+    description = 'Collects all release jars in build/libs.'
+    dependsOn tasks.named('buildAll')
+    into layout.buildDirectory.dir('libs')
+    subprojects.each { project ->
+        def target = targetData[project.name]
+        from(project.tasks.named(target.modern ? 'jar' : 'remapJar').flatMap { it.archiveFile })
+    }
+}
