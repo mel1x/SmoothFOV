@@ -62,10 +62,6 @@ subprojects { subproject ->
             modCompileOnly modMenu
         }
 
-        include(clothConfig) {
-            transitive = false
-        }
-
         if (subproject.name == 'mc1_20_1') {
             testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
             testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'

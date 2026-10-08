@@ -4,7 +4,6 @@ public final class SmoothFovConfig {
     public int configVersion = 3;
     public boolean enabled = true;
 
-    /** Approximate response time in seconds. Higher values are softer. */
     public double smoothingSeconds = 0.14;
     public double zoomSmoothingMultiplier = 0.58;
     public double motionFilteringSeconds = 0.025;
@@ -22,6 +21,28 @@ public final class SmoothFovConfig {
 
     public double minFov = 10.0;
     public double maxFov = 125.0;
+
+    public SmoothFovConfig() {
+    }
+
+    public SmoothFovConfig(SmoothFovConfig other) {
+        this.configVersion = other.configVersion;
+        this.enabled = other.enabled;
+        this.smoothingSeconds = other.smoothingSeconds;
+        this.zoomSmoothingMultiplier = other.zoomSmoothingMultiplier;
+        this.motionFilteringSeconds = other.motionFilteringSeconds;
+        this.vanillaEffectWeight = other.vanillaEffectWeight;
+        this.speedInfluence = other.speedInfluence;
+        this.heightInfluence = other.heightInfluence;
+        this.verticalInfluence = other.verticalInfluence;
+        this.sprintBoost = other.sprintBoost;
+        this.elytraBoost = other.elytraBoost;
+        this.swimmingBoost = other.swimmingBoost;
+        this.underwaterPenalty = other.underwaterPenalty;
+        this.ridingBoost = other.ridingBoost;
+        this.minFov = other.minFov;
+        this.maxFov = other.maxFov;
+    }
 
     public void validate() {
         configVersion = 3;
@@ -42,42 +63,25 @@ public final class SmoothFovConfig {
     }
 
     public SmoothFovConfig copy() {
-        SmoothFovConfig copy = new SmoothFovConfig();
-        copy.configVersion = configVersion;
-        copy.enabled = enabled;
-        copy.smoothingSeconds = smoothingSeconds;
-        copy.zoomSmoothingMultiplier = zoomSmoothingMultiplier;
-        copy.motionFilteringSeconds = motionFilteringSeconds;
-        copy.vanillaEffectWeight = vanillaEffectWeight;
-        copy.speedInfluence = speedInfluence;
-        copy.heightInfluence = heightInfluence;
-        copy.verticalInfluence = verticalInfluence;
-        copy.sprintBoost = sprintBoost;
-        copy.elytraBoost = elytraBoost;
-        copy.swimmingBoost = swimmingBoost;
-        copy.underwaterPenalty = underwaterPenalty;
-        copy.ridingBoost = ridingBoost;
-        copy.minFov = minFov;
-        copy.maxFov = maxFov;
-        return copy;
+        return new SmoothFovConfig(this);
     }
 
     public void applyResponsiveDefaults() {
-        SmoothFovConfig defaults = new SmoothFovConfig();
-        configVersion = defaults.configVersion;
-        smoothingSeconds = defaults.smoothingSeconds;
-        zoomSmoothingMultiplier = defaults.zoomSmoothingMultiplier;
-        motionFilteringSeconds = defaults.motionFilteringSeconds;
-        vanillaEffectWeight = defaults.vanillaEffectWeight;
-        speedInfluence = defaults.speedInfluence;
-        heightInfluence = defaults.heightInfluence;
-        verticalInfluence = defaults.verticalInfluence;
-        sprintBoost = defaults.sprintBoost;
-        elytraBoost = defaults.elytraBoost;
-        swimmingBoost = defaults.swimmingBoost;
-        underwaterPenalty = defaults.underwaterPenalty;
-        ridingBoost = defaults.ridingBoost;
-        maxFov = defaults.maxFov;
+        SmoothFovConfig d = new SmoothFovConfig();
+        this.configVersion = d.configVersion;
+        this.smoothingSeconds = d.smoothingSeconds;
+        this.zoomSmoothingMultiplier = d.zoomSmoothingMultiplier;
+        this.motionFilteringSeconds = d.motionFilteringSeconds;
+        this.vanillaEffectWeight = d.vanillaEffectWeight;
+        this.speedInfluence = d.speedInfluence;
+        this.heightInfluence = d.heightInfluence;
+        this.verticalInfluence = d.verticalInfluence;
+        this.sprintBoost = d.sprintBoost;
+        this.elytraBoost = d.elytraBoost;
+        this.swimmingBoost = d.swimmingBoost;
+        this.underwaterPenalty = d.underwaterPenalty;
+        this.ridingBoost = d.ridingBoost;
+        this.maxFov = d.maxFov;
     }
 
     private static double clamp(double value, double min, double max) {

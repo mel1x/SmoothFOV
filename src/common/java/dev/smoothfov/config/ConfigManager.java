@@ -61,7 +61,7 @@ public final class ConfigManager {
 
         if (requiresMigration) {
             save(config);
-            System.out.println("[SmoothFOV] Updated configuration to the responsive 1.1.2 defaults");
+            System.out.println("[SmoothFOV] Migrated configuration to latest defaults");
         } else {
             updateTimestamp();
         }

@@ -43,14 +43,14 @@ public final class SmoothFovEngine {
             return currentFov;
         }
         if (elapsed > 0.5) {
-            elapsed = 1.0 / 20.0;
+            elapsed = 0.05;
         }
 
         double inputAlpha = 1.0 - Math.exp(-elapsed / config.motionFilteringSeconds);
         filteredHorizontalSpeed += (context.horizontalSpeed - filteredHorizontalSpeed) * inputAlpha;
         filteredVerticalSpeed += (context.verticalSpeed - filteredVerticalSpeed) * inputAlpha;
 
-        double target = targetFov(
+        double target = calculateTarget(
             vanillaFov,
             baseFov,
             context,
@@ -88,7 +88,7 @@ public final class SmoothFovEngine {
         FovContext context,
         SmoothFovConfig config
     ) {
-        return targetFov(
+        return calculateTarget(
             vanillaFov,
             baseFov,
             context,
@@ -99,34 +99,29 @@ public final class SmoothFovEngine {
         );
     }
 
-    private static double targetFov(
+    private static double calculateTarget(
         double vanillaFov,
         double baseFov,
         FovContext context,
         SmoothFovConfig config,
-        double horizontalSpeed,
-        double verticalSpeed,
-        boolean zoomActive
+        double speedH,
+        double speedV,
+        boolean zoom
     ) {
-        // Preserve a recognized zoom through its entire release. Without hysteresis, a smooth
-        // zoom crosses the entry threshold on its way out and the target FOV jumps abruptly.
-        if (zoomActive) {
+        if (zoom) {
             return clamp(vanillaFov, config.minFov, config.maxFov);
         }
 
         double target = baseFov + (vanillaFov - baseFov) * config.vanillaEffectWeight;
 
-        // A bounded rational curve makes walking noticeable without unbounded FOV at high speed.
-        double motion = Math.max(0.0, horizontalSpeed - 0.025);
-        double speed = motion / (motion + 0.3125);
-        target += speed * config.speedInfluence;
+        double motion = Math.max(0.0, speedH - 0.025);
+        double speedFactor = motion / (motion + 0.3125);
+        target += speedFactor * config.speedInfluence;
 
-        // Around normal sea level this is neutral; caves pull in and high terrain opens up.
         double altitude = Math.tanh((context.height - 72.0) / 96.0);
         target += altitude * config.heightInfluence;
 
-        // Fast falls and climbs feel more dynamic without a sudden kick.
-        double vertical = Math.tanh(Math.abs(verticalSpeed) * 1.35);
+        double vertical = Math.tanh(Math.abs(speedV) * 1.35);
         target += vertical * config.verticalInfluence;
 
         if (context.sprinting) {
@@ -149,34 +144,30 @@ public final class SmoothFovEngine {
     }
 
     private void updateZoomState(double vanillaFov, double baseFov) {
-        if (!zoomActive) {
-            zoomActive = vanillaFov < baseFov * ZOOM_ENTER_RATIO;
-            return;
-        }
-
-        // Release only when the upstream zoom mod has essentially reached the normal FOV.
-        // The small remaining difference is then below a visible one-frame step.
-        if (vanillaFov >= baseFov * ZOOM_EXIT_RATIO) {
-            zoomActive = false;
+        if (zoomActive) {
+            if (vanillaFov >= baseFov * ZOOM_EXIT_RATIO) {
+                zoomActive = false;
+            }
+        } else if (vanillaFov < baseFov * ZOOM_ENTER_RATIO) {
+            zoomActive = true;
         }
     }
 
-    private double smoothDamp(double current, double target, double smoothTime, double elapsed) {
+    private double smoothDamp(double current, double target, double smoothTime, double dt) {
         smoothTime = Math.max(0.001, smoothTime);
         double omega = 2.0 / smoothTime;
-        double x = omega * elapsed;
+        double x = omega * dt;
         double decay = 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x);
-        double change = current - target;
-        double temporary = (fovVelocity + omega * change) * elapsed;
-        fovVelocity = (fovVelocity - omega * temporary) * decay;
-        double output = target + (change + temporary) * decay;
+        double delta = current - target;
+        double temp = (fovVelocity + omega * delta) * dt;
+        fovVelocity = (fovVelocity - omega * temp) * decay;
+        double result = target + (delta + temp) * decay;
 
-        // A critically damped response should never jump past the target.
-        if ((target - current > 0.0) == (output > target)) {
-            output = target;
+        if ((target - current > 0.0) == (result > target)) {
+            result = target;
             fovVelocity = 0.0;
         }
-        return output;
+        return result;
     }
 
     private static double clamp(double value, double min, double max) {

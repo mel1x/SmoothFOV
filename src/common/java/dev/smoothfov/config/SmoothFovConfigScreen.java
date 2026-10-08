@@ -7,132 +7,62 @@ import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.function.Consumer;
+
 public final class SmoothFovConfigScreen {
     private SmoothFovConfigScreen() {
     }
 
     public static Screen create(Screen parent) {
-        SmoothFovConfig values = SmoothFovRuntime.configCopy();
-        SmoothFovConfig defaults = new SmoothFovConfig();
+        SmoothFovConfig cfg = SmoothFovRuntime.configCopy();
+        SmoothFovConfig def = new SmoothFovConfig();
 
         ConfigBuilder builder = ConfigBuilder.create()
             .setParentScreen(parent)
             .setTitle(text("title"))
-            .setSavingRunnable(() -> SmoothFovRuntime.saveAndApply(values));
-        ConfigEntryBuilder entries = builder.entryBuilder();
+            .setSavingRunnable(() -> SmoothFovRuntime.saveAndApply(cfg));
+        ConfigEntryBuilder eb = builder.entryBuilder();
 
         ConfigCategory feel = builder.getOrCreateCategory(text("category.feel"));
-        feel.addEntry(entries.startBooleanToggle(text("enabled"), values.enabled)
-            .setDefaultValue(defaults.enabled)
+        feel.addEntry(eb.startBooleanToggle(text("enabled"), cfg.enabled)
+            .setDefaultValue(def.enabled)
             .setTooltip(tooltip("enabled"))
-            .setSaveConsumer(value -> values.enabled = value)
+            .setSaveConsumer(v -> cfg.enabled = v)
             .build());
-        feel.addEntry(entries.startDoubleField(text("smoothing"), values.smoothingSeconds)
-            .setDefaultValue(defaults.smoothingSeconds)
-            .setMin(0.05)
-            .setMax(2.0)
-            .setTooltip(tooltip("smoothing"))
-            .setSaveConsumer(value -> values.smoothingSeconds = value)
-            .build());
-        feel.addEntry(entries.startDoubleField(text("zoom_smoothing"), values.zoomSmoothingMultiplier)
-            .setDefaultValue(defaults.zoomSmoothingMultiplier)
-            .setMin(0.2)
-            .setMax(2.0)
-            .setTooltip(tooltip("zoom_smoothing"))
-            .setSaveConsumer(value -> values.zoomSmoothingMultiplier = value)
-            .build());
-        feel.addEntry(entries.startDoubleField(text("motion_filtering"), values.motionFilteringSeconds)
-            .setDefaultValue(defaults.motionFilteringSeconds)
-            .setMin(0.01)
-            .setMax(0.5)
-            .setTooltip(tooltip("motion_filtering"))
-            .setSaveConsumer(value -> values.motionFilteringSeconds = value)
-            .build());
-        feel.addEntry(entries.startDoubleField(text("vanilla_weight"), values.vanillaEffectWeight)
-            .setDefaultValue(defaults.vanillaEffectWeight)
-            .setMin(0.0)
-            .setMax(1.0)
-            .setTooltip(tooltip("vanilla_weight"))
-            .setSaveConsumer(value -> values.vanillaEffectWeight = value)
-            .build());
+        addDouble(feel, eb, "smoothing", cfg.smoothingSeconds, def.smoothingSeconds, 0.05, 2.0, v -> cfg.smoothingSeconds = v);
+        addDouble(feel, eb, "zoom_smoothing", cfg.zoomSmoothingMultiplier, def.zoomSmoothingMultiplier, 0.2, 2.0, v -> cfg.zoomSmoothingMultiplier = v);
+        addDouble(feel, eb, "motion_filtering", cfg.motionFilteringSeconds, def.motionFilteringSeconds, 0.01, 0.5, v -> cfg.motionFilteringSeconds = v);
+        addDouble(feel, eb, "vanilla_weight", cfg.vanillaEffectWeight, def.vanillaEffectWeight, 0.0, 1.0, v -> cfg.vanillaEffectWeight = v);
 
         ConfigCategory movement = builder.getOrCreateCategory(text("category.movement"));
-        movement.addEntry(entries.startDoubleField(text("speed"), values.speedInfluence)
-            .setDefaultValue(defaults.speedInfluence)
-            .setMin(-20.0)
-            .setMax(20.0)
-            .setTooltip(tooltip("speed"))
-            .setSaveConsumer(value -> values.speedInfluence = value)
-            .build());
-        movement.addEntry(entries.startDoubleField(text("height"), values.heightInfluence)
-            .setDefaultValue(defaults.heightInfluence)
-            .setMin(-15.0)
-            .setMax(15.0)
-            .setTooltip(tooltip("height"))
-            .setSaveConsumer(value -> values.heightInfluence = value)
-            .build());
-        movement.addEntry(entries.startDoubleField(text("vertical"), values.verticalInfluence)
-            .setDefaultValue(defaults.verticalInfluence)
-            .setMin(-15.0)
-            .setMax(15.0)
-            .setTooltip(tooltip("vertical"))
-            .setSaveConsumer(value -> values.verticalInfluence = value)
-            .build());
+        addDouble(movement, eb, "speed", cfg.speedInfluence, def.speedInfluence, -20.0, 20.0, v -> cfg.speedInfluence = v);
+        addDouble(movement, eb, "height", cfg.heightInfluence, def.heightInfluence, -15.0, 15.0, v -> cfg.heightInfluence = v);
+        addDouble(movement, eb, "vertical", cfg.verticalInfluence, def.verticalInfluence, -15.0, 15.0, v -> cfg.verticalInfluence = v);
 
         ConfigCategory situations = builder.getOrCreateCategory(text("category.situations"));
-        situations.addEntry(entries.startDoubleField(text("sprint"), values.sprintBoost)
-            .setDefaultValue(defaults.sprintBoost)
-            .setMin(-15.0)
-            .setMax(15.0)
-            .setTooltip(tooltip("sprint"))
-            .setSaveConsumer(value -> values.sprintBoost = value)
-            .build());
-        situations.addEntry(entries.startDoubleField(text("elytra"), values.elytraBoost)
-            .setDefaultValue(defaults.elytraBoost)
-            .setMin(-20.0)
-            .setMax(20.0)
-            .setTooltip(tooltip("elytra"))
-            .setSaveConsumer(value -> values.elytraBoost = value)
-            .build());
-        situations.addEntry(entries.startDoubleField(text("swimming"), values.swimmingBoost)
-            .setDefaultValue(defaults.swimmingBoost)
-            .setMin(-15.0)
-            .setMax(15.0)
-            .setTooltip(tooltip("swimming"))
-            .setSaveConsumer(value -> values.swimmingBoost = value)
-            .build());
-        situations.addEntry(entries.startDoubleField(text("underwater"), values.underwaterPenalty)
-            .setDefaultValue(defaults.underwaterPenalty)
-            .setMin(-15.0)
-            .setMax(15.0)
-            .setTooltip(tooltip("underwater"))
-            .setSaveConsumer(value -> values.underwaterPenalty = value)
-            .build());
-        situations.addEntry(entries.startDoubleField(text("riding"), values.ridingBoost)
-            .setDefaultValue(defaults.ridingBoost)
-            .setMin(-15.0)
-            .setMax(15.0)
-            .setTooltip(tooltip("riding"))
-            .setSaveConsumer(value -> values.ridingBoost = value)
-            .build());
+        addDouble(situations, eb, "sprint", cfg.sprintBoost, def.sprintBoost, -15.0, 15.0, v -> cfg.sprintBoost = v);
+        addDouble(situations, eb, "elytra", cfg.elytraBoost, def.elytraBoost, -20.0, 20.0, v -> cfg.elytraBoost = v);
+        addDouble(situations, eb, "swimming", cfg.swimmingBoost, def.swimmingBoost, -15.0, 15.0, v -> cfg.swimmingBoost = v);
+        addDouble(situations, eb, "underwater", cfg.underwaterPenalty, def.underwaterPenalty, -15.0, 15.0, v -> cfg.underwaterPenalty = v);
+        addDouble(situations, eb, "riding", cfg.ridingBoost, def.ridingBoost, -15.0, 15.0, v -> cfg.ridingBoost = v);
 
         ConfigCategory limits = builder.getOrCreateCategory(text("category.limits"));
-        limits.addEntry(entries.startDoubleField(text("min_fov"), values.minFov)
-            .setDefaultValue(defaults.minFov)
-            .setMin(1.0)
-            .setMax(179.0)
-            .setTooltip(tooltip("min_fov"))
-            .setSaveConsumer(value -> values.minFov = value)
-            .build());
-        limits.addEntry(entries.startDoubleField(text("max_fov"), values.maxFov)
-            .setDefaultValue(defaults.maxFov)
-            .setMin(1.0)
-            .setMax(179.0)
-            .setTooltip(tooltip("max_fov"))
-            .setSaveConsumer(value -> values.maxFov = value)
-            .build());
+        addDouble(limits, eb, "min_fov", cfg.minFov, def.minFov, 1.0, 179.0, v -> cfg.minFov = v);
+        addDouble(limits, eb, "max_fov", cfg.maxFov, def.maxFov, 1.0, 179.0, v -> cfg.maxFov = v);
 
         return builder.build();
+    }
+
+    private static void addDouble(ConfigCategory category, ConfigEntryBuilder eb,
+                                  String key, double value, double defaultValue,
+                                  double min, double max, Consumer<Double> setter) {
+        category.addEntry(eb.startDoubleField(text(key), value)
+            .setDefaultValue(defaultValue)
+            .setMin(min)
+            .setMax(max)
+            .setTooltip(tooltip(key))
+            .setSaveConsumer(setter)
+            .build());
     }
 
     private static Component text(String key) {
