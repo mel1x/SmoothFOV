@@ -1,6 +1,6 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.17.20' apply false
-    id 'net.fabricmc.fabric-loom' version '1.17.20' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
 }
 
 def targetData = [
@@ -19,7 +19,9 @@ def targetData = [
     mc26_1   : [minecraft: '26.1',    java: 25, mixin: 'modern',        modern: true,  cloth: '26.1.154', modmenu: '18.0.0', fabricApi: '0.145.1+26.1'],
     mc26_1_1 : [minecraft: '26.1.1',  java: 25, mixin: 'modern',        modern: true,  cloth: '26.1.154', modmenu: '18.0.0', fabricApi: '0.145.4+26.1.1'],
     mc26_1_2 : [minecraft: '26.1.2',  java: 25, mixin: 'modern',        modern: true,  cloth: '26.1.154', modmenu: '18.0.0', fabricApi: '0.155.2+26.1.2'],
-    mc26_2   : [minecraft: '26.2',    java: 25, mixin: 'modern',        modern: true,  cloth: '26.2.155', modmenu: '20.0.1', fabricApi: '0.159.0+26.2']
+    mc26_2   : [minecraft: '26.2',    java: 25, mixin: 'modern',        modern: true,  cloth: '26.2.155', modmenu: '20.0.1', fabricApi: '0.159.0+26.2'],
+    mc26_3   : [minecraft: '26.3',    java: 25, mixin: 'modern',        modern: true,  cloth: '26.3.158', modmenu: '21.0.0', fabricApi: '0.162.0+26.3', loaderMin: '0.19.5'],
+    mc26_4   : [minecraft: '26.4',    java: 25, mixin: 'modern',        modern: true,  cloth: '26.3.161', modmenu: '22.0.0-beta.2', fabricApi: '0.169.2+26.4', loaderMin: '0.20.1']
 ]
 
 allprojects {
@@ -48,7 +50,7 @@ subprojects { subproject ->
         def modMenu = "com.terraformersmc:modmenu:${target.modmenu}"
 
         if (target.modern) {
-            implementation 'net.fabricmc:fabric-loader:0.19.5'
+            implementation "net.fabricmc:fabric-loader:${target.loaderMin ?: '0.19.5'}"
             implementation(clothConfig) {
                 exclude group: 'net.fabricmc.fabric-api'
             }
@@ -101,7 +103,8 @@ subprojects { subproject ->
         inputs.properties(
             version: project.version,
             minecraft_version: target.minecraft,
-            java_version: target.java
+            java_version: target.java,
+            loader_min: target.loaderMin ?: '0.16.0'
         )
         inputs.file(rootProject.file('icon.png'))
         from(rootProject.file('icon.png')) {
@@ -111,7 +114,8 @@ subprojects { subproject ->
             expand(
                 version: project.version,
                 minecraft_version: target.minecraft,
-                java_version: target.java
+                java_version: target.java,
+                loader_min: target.loaderMin ?: '0.16.0'
             )
         }
     }

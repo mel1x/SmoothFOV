@@ -24,7 +24,9 @@ def targets = [
     'mc26_1',
     'mc26_1_1',
     'mc26_1_2',
-    'mc26_2'
+    'mc26_2',
+    'mc26_3',
+    'mc26_4'
 ]
 
 targets.each { target ->
